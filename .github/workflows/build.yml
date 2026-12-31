@@ -22,3 +22,32 @@ jobs:
         with:
           name: pictures
           path: pictures
+      # a version tag publishes the ready-made app, for Macs without Xcode
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -e
+          app=build/Build/Products/Release/Fretmap.app
+          lipo -archs $app/Contents/MacOS/Fretmap
+          lipo $app/Contents/MacOS/Fretmap -verify_arch arm64 x86_64
+          codesign --verify --deep --strict --verbose=2 $app
+          ditto -c -k --keepParent $app Fretmap.zip
+          shasum -a 256 Fretmap.zip
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fretmap
+          path: Fretmap.zip
+  # only after both the tests and the build pass
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [core, app]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Fretmap
+      - run: gh release create "$GITHUB_REF_NAME" Fretmap.zip --repo "$GITHUB_REPOSITORY" --title "Fretmap $GITHUB_REF_NAME" --notes "Ready-made app for macOS 14 or later, Apple silicon and Intel. See the README for how to install it."
+        env:
+          GH_TOKEN: ${{ github.token }}
