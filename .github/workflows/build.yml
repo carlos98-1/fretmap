@@ -6,13 +6,13 @@ jobs:
   core:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: swift test
         working-directory: FretmapCore
   app:
-    runs-on: macos-15
+    runs-on: macos-15-intel # separate pool from the often full Apple-silicon one
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: xcodebuild -version && xcodebuild -project Fretmap.xcodeproj -scheme Fretmap -configuration Release -derivedDataPath build build
       - run: build/Build/Products/Release/Fretmap.app/Contents/MacOS/Fretmap --snapshot overlay.png
       - uses: actions/upload-artifact@v4
