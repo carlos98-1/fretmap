@@ -24,9 +24,10 @@ enum Snapshot {
         var h = Hand()
         h.wrist = .init(at: c, certainty: 1)
         for (i, f) in Finger.allCases.enumerated() {
-            let a = Double.pi * (0.85 - 0.15 * Double(i))
+            let angle: CGFloat = .pi * (0.85 - 0.15 * CGFloat(i))
+            let reach = CGVector(dx: cos(angle) * 0.045, dy: sin(angle) * 0.08)
             h.fingers[f] = (1...4).map { k in
-                .init(at: CGPoint(x: c.x + cos(a) * 0.045 * Double(k), y: c.y + sin(a) * 0.08 * Double(k)), certainty: 1)
+                .init(at: CGPoint(x: c.x + reach.dx * CGFloat(k), y: c.y + reach.dy * CGFloat(k)), certainty: 1)
             }
         }
         return h
