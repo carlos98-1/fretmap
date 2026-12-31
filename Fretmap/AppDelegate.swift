@@ -166,7 +166,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     @objc private func toggleLayer(_ i: NSMenuItem) {
         guard let l = i.representedObject as? OverlayView.Layer else { return }
-        if overlay.hidden.contains(l) { overlay.hidden.remove(l) } else { overlay.hidden.insert(l) }
+        if overlay.switchedOff.contains(l) { overlay.switchedOff.remove(l) } else { overlay.switchedOff.insert(l) }
     }
 
     // MARK: menu
@@ -202,7 +202,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         sub("Key", [item("Auto", #selector(setKey), on: session.lockedKey == nil), .separator()]
             + Key.all.map { item($0.name, #selector(setKey), on: session.lockedKey == $0, $0) })
         sub("Strictness", Strictness.allCases.map { item($0.rawValue.capitalized, #selector(setStrictness), on: session.strictness == $0, $0) })
-        sub("Show", OverlayView.Layer.allCases.map { item($0.rawValue, #selector(toggleLayer), on: !overlay.hidden.contains($0), $0) })
+        sub("Show", OverlayView.Layer.allCases.map { item($0.rawValue, #selector(toggleLayer), on: !overlay.switchedOff.contains($0), $0) })
         menu.addItem(item("New Song", #selector(startOver)))
         menu.addItem(.separator())
         menu.addItem(item("Take Photo", #selector(takePhoto)))

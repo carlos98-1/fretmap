@@ -1,4 +1,4 @@
-import AVFoundation
+@preconcurrency import AVFoundation
 import FretmapCore
 
 /// What the microphone heard in the last moment.

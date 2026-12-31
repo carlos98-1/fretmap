@@ -48,7 +48,7 @@ final class OverlayPanel: NSPanel {
 final class OverlayView: NSView {
     enum Layer: String, CaseIterable { case hands = "Hands", guitar = "Guitar", map = "Chord Map" }
 
-    var hidden: Set<Layer> = [] { didSet { needsDisplay = true } }
+    var switchedOff: Set<Layer> = [] { didSet { needsDisplay = true } }
     var sight = Sight() { didSet { needsDisplay = true } }
     var music = Session.Music() { didSet { needsDisplay = true } }
     /// Something the player has to do. Replaces the labels while set.
@@ -66,14 +66,14 @@ final class OverlayView: NSView {
             Look.box(message, at: NSPoint(x: 16, y: bounds.midY), size: 12, maxWidth: max(120, bounds.width - 50))
             return
         }
-        if !hidden.contains(.guitar) { drawGuitar() }
-        if !hidden.contains(.hands) { drawHands() }
-        if !hidden.contains(.map) { NodeMap.draw(music, in: mapArea()) }
+        if !switchedOff.contains(.guitar) { drawGuitar() }
+        if !switchedOff.contains(.hands) { drawHands() }
+        if !switchedOff.contains(.map) { NodeMap.draw(music, in: mapArea()) }
         if let remark { Look.box(remark, at: NSPoint(x: 16, y: bottom - 20), size: 11, maxWidth: bounds.width - 50) }
     }
 
     private func place(_ p: Point) -> NSPoint {
-        NSPoint(x: p.x / sight.size.width * bounds.width, y: (1 - p.y / sight.size.height) * bounds.height)
+        NSPoint(p, in: sight.size, on: bounds.size)
     }
     private func place(_ j: Hand.Joint) -> NSPoint { NSPoint(x: j.at.x * bounds.width, y: j.at.y * bounds.height) }
 

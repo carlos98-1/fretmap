@@ -1,5 +1,5 @@
 import AppKit
-import AVFoundation
+@preconcurrency import AVFoundation
 import ScreenCaptureKit
 
 /// Saves Photo Booth together with the labels. Files go to Movies/Fretmap.

@@ -1,4 +1,5 @@
 import CoreVideo
+import Foundation
 import FretmapCore
 
 /// What one picture showed.
@@ -106,6 +107,13 @@ final class NeckFollower {
 extension CGPoint {
     /// From 0...1 with the origin bottom left to picture points with the origin top left.
     func inPicture(_ size: CGSize) -> Point { Point(Double(x * size.width), Double((1 - y) * size.height)) }
+}
+
+extension NSPoint {
+    /// From picture points with the origin top left to a view of any size.
+    init(_ p: Point, in picture: CGSize, on view: CGSize) {
+        self.init(x: CGFloat(p.x) / picture.width * view.width, y: (1 - CGFloat(p.y) / picture.height) * view.height)
+    }
 }
 
 extension Hand {

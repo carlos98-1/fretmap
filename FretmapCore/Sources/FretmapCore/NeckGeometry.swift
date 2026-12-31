@@ -72,6 +72,10 @@ public struct NeckPosition: Equatable, Sendable {
     public let fret: Int
     /// 1 = in the middle of the string, 0 = halfway to the next.
     public let stringCertainty: Double
+
+    public init(string: Int, fret: Int, stringCertainty: Double) {
+        self.string = string; self.fret = fret; self.stringCertainty = stringCertainty
+    }
 }
 
 /// Places on the neck are (along, across): along 0 = nut, 1 = bridge; across 0 = low E, 1 = high E.

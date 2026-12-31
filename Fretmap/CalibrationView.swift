@@ -44,7 +44,8 @@ final class CalibrationView: NSView {
         clicks.append(p)
         needsDisplay = true
         guard clicks.count == 4 else { return }
-        let q = clicks.map { Point($0.x / bounds.width * Double(still.gray.width), (1 - $0.y / bounds.height) * Double(still.gray.height)) }
+        let size = CGSize(width: still.gray.width, height: still.gray.height)
+        let q = clicks.map { CGPoint(x: $0.x / bounds.width, y: $0.y / bounds.height).inPicture(size) }
         if let neck = NeckGeometry(nutLow: q[0], nutHigh: q[1], fretLow: q[2], fretHigh: q[3]) { done(neck) }
         else { clicks = []; complaint = "those points cross over: low E first each time. try again" }
     }

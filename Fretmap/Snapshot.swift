@@ -51,10 +51,10 @@ enum Snapshot {
         return ok
     }
 
-    private static func at(_ p: Point, _ s: NSSize) -> NSPoint { NSPoint(x: p.x / gray.width * s.width, y: (1 - p.y / gray.height) * s.height) }
+    private static func at(_ p: Point, _ s: NSSize) -> NSPoint { NSPoint(p, in: gray, on: s) }
 
     private static func hand(wrist: Point, tips: [Finger: Point]) -> Hand {
-        func joint(_ p: Point) -> Hand.Joint { .init(at: CGPoint(x: p.x / gray.width, y: 1 - p.y / gray.height), certainty: 1) }
+        func joint(_ p: Point) -> Hand.Joint { .init(at: NSPoint(p, in: gray, on: CGSize(width: 1, height: 1)), certainty: 1) }
         var h = Hand()
         h.wrist = joint(wrist)
         for (f, t) in tips { h.fingers[f] = [0.45, 0.65, 0.85, 1].map { joint(wrist + (t - wrist) * $0) } }

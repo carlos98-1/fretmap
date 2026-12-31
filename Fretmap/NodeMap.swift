@@ -13,8 +13,8 @@ enum NodeMap {
             let text = max(Look.size(s.chord.name + "  " + s.mood.rawValue, nameSize).width, small ? 0 : Look.size(s.why, 9).width)
             return NSSize(width: text + 48, height: small ? 34 : 40)
         }
-        let layout = MapLayout(area: Box(area), current: (home.width, home.height),
-                               next: m.next.map { let c = card($0); return (c.width, c.height) }, label: (32, 14))
+        let layout = MapLayout(area: Box(area), current: (Double(home.width), Double(home.height)),
+                               next: m.next.map { let c = card($0); return (Double(c.width), Double(c.height)) }, label: (32, 14))
         let current = NSRect(layout.current)
 
         for (i, b) in layout.next.enumerated() {
