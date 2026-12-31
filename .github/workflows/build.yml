@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@v5
       - run: xcodebuild -version && xcodebuild -project Fretmap.xcodeproj -scheme Fretmap -configuration Release -derivedDataPath build build
       - run: build/Build/Products/Release/Fretmap.app/Contents/MacOS/Fretmap --snapshot overlay.png
+      # also as text, for reading the picture where artifact downloads aren't possible
+      - run: echo "PNG64:$(base64 -i overlay.png | tr -d '\n')"
       - uses: actions/upload-artifact@v4
         with:
           name: overlay
