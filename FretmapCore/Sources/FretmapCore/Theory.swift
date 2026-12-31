@@ -147,6 +147,8 @@ public enum Theory {
             guard let c = ChordBook.find(key.spell(root) + quality) else { return }
             let pcs = c.pitchClasses
             guard pcs != here else { return }
+            // G7 to plain G only takes a note away: not a next step
+            if mood != .release, root % 12 == from.root, pcs.isSubset(of: here) { return }
             let shared = Double(pcs.intersection(here).count) / Double(min(pcs.count, here.count))
             let near = 1 - Double(fifthsDistance(root, from.root)) / 6
             let s = 0.35 * role + 0.2 * near + 0.15 * shared + 0.3 * feeling + bonus

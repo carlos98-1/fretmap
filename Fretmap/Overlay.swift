@@ -159,8 +159,14 @@ final class OverlayView: NSView {
         tags.sort { $0.tip.y > $1.tip.y }
         let width = tags.map { Look.size($0.text, 10).width + 10 }.max()!, pitch: CGFloat = 20
         let right = tags.map(\.tip.x).max()! + 36, left = tags.map(\.tip.x).min()! - 36 - width
-        let toRight = right + width < bounds.width - 8
-        let x = toRight ? right : max(8, left)
+        var toRight = right + width < bounds.width - 8
+        var x = toRight ? right : max(8, left)
+        // beside the nut if there is room, so the frets stay visible
+        if case .found(let n) = sight.neck {
+            let nut = place(n.image(along: 0, across: 0.5)).x, away = nut - place(n.image(along: 0.5, across: 0.5)).x
+            if away < 0, nut - 48 - width > 8 { x = nut - 48 - width; toRight = false }
+            if away > 0, nut + 48 + width < bounds.width - 8 { x = nut + 48; toRight = true }
+        }
         let middle = tags.map(\.tip.y).reduce(0, +) / CGFloat(tags.count)
         let start = min(bounds.height - top - 20, max(bottom + pitch * CGFloat(tags.count), middle + pitch * CGFloat(tags.count) / 2))
         for (i, t) in tags.enumerated() {

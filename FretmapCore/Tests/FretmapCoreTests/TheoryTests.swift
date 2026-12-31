@@ -38,6 +38,11 @@ final class TheoryTests: XCTestCase {
         XCTAssertTrue(Theory.suggest(after: chord("C"), in: c, feeling: .release).isEmpty)
     }
 
+    func testDoesNotSuggestTheSameChordMinusANote() {
+        XCTAssertFalse(Theory.suggest(after: chord("G7"), in: c).contains { $0.chord.name == "G" })
+        XCTAssertFalse(Theory.suggest(after: chord("Am7"), in: c).contains { $0.chord.name == "Am" })
+    }
+
     func testSadInC() {
         let names = Theory.suggest(after: chord("C"), in: c, feeling: .sad).map(\.chord.name)
         XCTAssertEqual(names.first, "Am"); XCTAssertTrue(names.contains("Fm"))

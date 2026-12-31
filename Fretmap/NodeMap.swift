@@ -4,7 +4,9 @@ import FretmapCore
 /// The chord you are on, and lines to where it could go.
 @MainActor
 enum NodeMap {
-    static func draw(_ m: Session.Music, in area: NSRect) {
+    static func draw(_ m: Session.Music, in whole: NSRect) {
+        var area = whole
+        area.size.width = min(area.width, 880) // lines across a very wide window are hard to follow
         let title = m.chord?.name ?? "play a chord"
         let small = area.width < 620
         let nameSize: CGFloat = 13, home = NSSize(width: max(84, Look.size(title, 16).width + 40), height: 34)
