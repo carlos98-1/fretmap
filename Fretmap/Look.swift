@@ -15,27 +15,42 @@ enum Look {
             ?? .monospacedSystemFont(ofSize: size, weight: .regular)
     }
 
-    /// A labelled box with little connector tabs, like the reference. Returns its frame.
-    @discardableResult
-    static func box(_ text: String, at origin: NSPoint, size: CGFloat = 11, circle: Bool? = nil, maxWidth: CGFloat = 2000) -> NSRect {
-        let attributes: [NSAttributedString.Key: Any] = [.font: font(size), .foregroundColor: NSColor.black]
-        let label = NSAttributedString(string: text, attributes: attributes)
-        let t = label.boundingRect(with: NSSize(width: maxWidth, height: 1000), options: [.usesLineFragmentOrigin])
-        let pad: CGFloat = 5, dot: CGFloat = circle == nil ? 0 : size + 5
-        let frame = NSRect(x: origin.x, y: origin.y, width: ceil(t.width) + pad * 2 + dot, height: ceil(t.height) + 5).integral
-        NSColor.white.setFill(); frame.fill()
+    static func size(_ t: String, _ size: CGFloat) -> NSSize {
+        (t as NSString).size(withAttributes: [.font: font(size)])
+    }
+    static func text(_ t: String, _ size: CGFloat, at p: NSPoint) {
+        (t as NSString).draw(at: p, withAttributes: [.font: font(size), .foregroundColor: NSColor.black])
+    }
+    static func text(_ t: String, _ size: CGFloat, in r: NSRect, centred: Bool) {
+        let s = self.size(t, size)
+        text(t, size, at: NSPoint(x: centred ? r.midX - s.width / 2 : r.minX, y: r.midY - s.height / 2))
+    }
+
+    /// White box with a black edge and little connector tabs.
+    static func frame(_ r: NSRect) {
+        NSColor.white.setFill(); r.fill()
         NSColor.black.setStroke()
-        let edge = NSBezierPath(rect: frame.insetBy(dx: 0.5, dy: 0.5)); edge.lineWidth = line; edge.stroke()
+        let edge = NSBezierPath(rect: r.insetBy(dx: 0.5, dy: 0.5)); edge.lineWidth = line; edge.stroke()
         NSColor.black.setFill()
-        NSRect(x: frame.minX, y: frame.maxY - 2, width: 6, height: 2).fill()
-        NSRect(x: frame.minX, y: frame.minY, width: 6, height: 2).fill()
-        if let circle {
-            let ring = NSBezierPath(ovalIn: NSRect(x: frame.minX + pad, y: frame.midY - size / 2, width: size, height: size).insetBy(dx: 0.5, dy: 0.5))
-            ring.lineWidth = line; ring.stroke()
-            if circle { ring.fill() }
-        }
-        label.draw(with: NSRect(x: frame.minX + pad + dot, y: frame.minY + 2.5, width: ceil(t.width) + 1, height: ceil(t.height)), options: [.usesLineFragmentOrigin])
-        return frame
+        NSRect(x: r.minX, y: r.maxY - 2, width: 6, height: 2).fill()
+        NSRect(x: r.minX, y: r.minY, width: 6, height: 2).fill()
+    }
+    static func ring(_ r: NSRect, filled: Bool) {
+        let p = NSBezierPath(ovalIn: r.insetBy(dx: 0.5, dy: 0.5))
+        p.lineWidth = line
+        NSColor.black.set(); p.stroke()
+        if filled { p.fill() }
+    }
+
+    /// A labelled box, like the reference. Returns its frame.
+    @discardableResult
+    static func box(_ t: String, at origin: NSPoint, size: CGFloat = 11, maxWidth: CGFloat = 2000) -> NSRect {
+        let label = NSAttributedString(string: t, attributes: [.font: font(size), .foregroundColor: NSColor.black])
+        let s = label.boundingRect(with: NSSize(width: maxWidth, height: 1000), options: [.usesLineFragmentOrigin])
+        let r = NSRect(x: origin.x, y: origin.y, width: ceil(s.width) + 10, height: ceil(s.height) + 5).integral
+        frame(r)
+        label.draw(with: NSRect(x: r.minX + 5, y: r.minY + 2.5, width: ceil(s.width) + 1, height: ceil(s.height)), options: [.usesLineFragmentOrigin])
+        return r
     }
 
     /// Black line with a white edge, so it shows on any picture.

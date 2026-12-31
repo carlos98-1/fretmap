@@ -11,6 +11,12 @@ public struct GrayImage: Sendable {
         precondition(pixels.count == width * height)
         self.width = width; self.height = height; self.pixels = pixels
     }
+    /// Same picture with rows cut or added at the bottom, for comparing windows of different shapes.
+    public func fitted(height h: Int) -> GrayImage {
+        if h == height { return self }
+        let extra = max(0, h - height) * width
+        return GrayImage(width: width, height: h, pixels: Array(pixels.prefix(h * width)) + [Float](repeating: 0, count: extra))
+    }
     var half: GrayImage {
         let w = width / 2, h = height / 2
         var o = [Float](repeating: 0, count: w * h)
@@ -23,6 +29,15 @@ public struct GrayImage: Sendable {
         return GrayImage(width: w, height: h, pixels: o)
     }
     var pyramid: [GrayImage] { let b = half, c = b.half; return [self, b, c] }
+
+    /// Smoothly interpolated brightness, or nil outside the picture.
+    func value(_ q: Point) -> Float? {
+        guard q.x >= 0, q.y >= 0, q.x < Double(width - 1), q.y < Double(height - 1) else { return nil }
+        let x = Int(q.x), y = Int(q.y), fx = Float(q.x - Double(x)), fy = Float(q.y - Double(y)), i = y * width + x
+        let a = pixels[i] + (pixels[i + 1] - pixels[i]) * fx
+        let b = pixels[i + width] + (pixels[i + width + 1] - pixels[i + width]) * fx
+        return a + (b - a) * fy
+    }
 
     /// Smoothly interpolated square patch, or nil when it leaves the picture.
     func patch(_ c: Point, radius r: Int, step: (Point) -> Point = { $0 }) -> [Float]? {
@@ -54,26 +69,70 @@ public final class NeckTracker {
     private let marked: NeckGeometry
     private var spots: [Spot] = []
     private var last: [GrayImage]
-    private var motion = Homography(m: [1, 0, 0, 0, 1, 0, 0, 0, 1])
+    private(set) var motion = Homography(m: [1, 0, 0, 0, 1, 0, 0, 0, 1])
     private let wanted = 90, radius = 5
     private var lostFor = 0
+    /// Spots that agreed in the latest picture, and their share of all spots followed.
+    private(set) var agreeing = 0, agreeingShare = 0.0
+    private let firstCovers: [Cover]
+    private var first: (spots: [Spot], picture: [GrayImage])
 
     public init(marked: NeckGeometry, in image: GrayImage, covers: [Cover] = []) {
         self.marked = marked; neck = marked
         last = image.pyramid
+        first = ([], last); firstCovers = covers
         findSpots(covers)
+        first = (spots, last)
         confidence = spots.count >= 12 ? 1 : 0
     }
 
+    /// Too plain or too covered to follow.
+    public var canFollow: Bool { first.spots.count >= 12 }
+
+    /// Places all over the neck and how bright they were when it was marked, at half size.
+    private lazy var checks: [(at: Point, value: Float)] = {
+        let img = first.picture[1]
+        return stride(from: 0.004, through: 0.56, by: 0.006).flatMap { u in
+            stride(from: 0.0, through: 1.0, by: 0.1).compactMap { v in
+                let p = marked.image(along: u, across: v)
+                return covered(p, firstCovers) ? nil : img.value(p / 2).map { (p, $0) }
+            }
+        }
+    }()
+
+    /// How alike the whole neck looks to when it was marked, -1...1, if it had moved by `h`.
+    /// `half` is the picture at half size; `every` skips places for a quick look.
+    func likeness(_ half: GrayImage, _ h: Homography, covers: [Cover], every: Int = 1) -> Double {
+        var n: Float = 0, a: Float = 0, b: Float = 0, ab: Float = 0, aa: Float = 0, bb: Float = 0
+        var i = 0
+        while i < checks.count {
+            let c = checks[i]; i += every
+            let p = h.apply(c.at)
+            guard let y = half.value(p / 2), !covered(p, covers) else { continue }
+            let x = c.value
+            n += 1; a += x; b += y; ab += x * y; aa += x * x; bb += y * y
+        }
+        guard Int(n) * every * 3 > checks.count else { return 0 }
+        let va = aa - a * a / n, vb = bb - b * b / n
+        return va > 1 && vb > 1 ? Double((ab - a * b / n) / (va * vb).squareRoot()) : 0
+    }
+
+    /// Back to the picture the neck was marked in.
+    func restart() {
+        (spots, last) = first
+        motion = Homography(m: [1, 0, 0, 0, 1, 0, 0, 0, 1])
+        neck = marked; confidence = 1; lostFor = 0
+    }
+
     @discardableResult
-    public func update(_ image: GrayImage, covers: [Cover] = []) -> NeckGeometry? {
+    public func update(_ image: GrayImage, covers: [Cover] = [], guess: Homography? = nil) -> NeckGeometry? {
         let next = image.pyramid
         defer { last = next }
         guard next[0].width == last[0].width, next[0].height == last[0].height else { fail(); return nil }
 
         var moved: [Spot] = []
         for s in spots where !covered(s.now, covers) {
-            if let p = follow(s.now, from: last, to: next), !covered(p, covers) {
+            if let p = follow(s.now, from: last, to: next, hint: guess.map { $0.apply(s.reference) - s.now } ?? Point(0, 0)), !covered(p, covers) {
                 moved.append(Spot(reference: s.reference, now: p, look: s.look))
             }
         }
@@ -85,6 +144,7 @@ public final class NeckTracker {
               let n = marked.moved(by: refined), sane(n) else { fail(); return nil }
         motion = refined; neck = n; lostFor = 0
         let share = Double(same.count) / Double(max(moved.count, 1))
+        agreeing = same.count; agreeingShare = share
         confidence = 0.6 * confidence + 0.4 * share * min(1, Double(same.count) / 20)
         spots = same
         if spots.count < wanted * 2 / 3 { last = next; findSpots(covers) }
@@ -160,9 +220,9 @@ public final class NeckTracker {
 
     // MARK: following spots
 
-    private func follow(_ p: Point, from a: [GrayImage], to b: [GrayImage]) -> Point? {
+    private func follow(_ p: Point, from a: [GrayImage], to b: [GrayImage], hint: Point) -> Point? {
         let r = 6
-        var guess = Point(0, 0)
+        var guess = hint / Double(1 << (a.count - 1))
         for level in stride(from: a.count - 1, through: 0, by: -1) {
             let scale = Double(1 << level), c = p / scale
             guess = level == a.count - 1 ? guess : guess * 2
@@ -214,5 +274,90 @@ public final class NeckTracker {
         guard best.count >= 8, let h = Homography.fit(from: best.map(\.reference), to: best.map(\.now)) else { return nil }
         let final = agreeing(h)
         return final.count >= 8 ? (h, final) : nil
+    }
+}
+
+/// Finds the neck again by itself: whenever it is lost, keeps comparing the live picture with the
+/// one it was marked in, until the guitar is held roughly where it was.
+///
+/// Frets and strings repeat, so a neck can seem to match one fret off. Every lock is therefore
+/// compared with the same neck slid by a few frets or strings, and the best one wins.
+public final class NeckLock {
+    public let marked: NeckGeometry
+    public private(set) var isLocked = false
+    private let tracker: NeckTracker
+    private var attempt = 0, sinceCheck = 0, doubts = 0
+    /// Movements that would put one fret or string on top of another.
+    private let slides: [Homography]
+    private static let turns: [(scale: Double, angle: Double)] = [
+        (1, 0), (1.08, 0), (0.92, 0), (1, 0), (1, 0.08), (1, -0.08), (1, 0), (1.08, 0.08), (1.08, -0.08), (0.92, 0.08), (0.92, -0.08),
+    ]
+
+    /// Nil when the picture has too little detail on the neck to follow.
+    public init?(marked: NeckGeometry, still: GrayImage, covers: [NeckTracker.Cover] = []) {
+        self.marked = marked
+        tracker = NeckTracker(marked: marked, in: still, covers: covers)
+        slides = marked.slides()
+        guard tracker.canFollow else { return nil }
+    }
+
+    /// Forget the current place and search again.
+    public func release() { isLocked = false; doubts = 0 }
+
+    public func update(_ image: GrayImage, covers: [NeckTracker.Cover] = []) -> NeckGeometry? {
+        guard isLocked else { return search(image, covers) }
+        let n = tracker.update(image, covers: covers)
+        if tracker.neck == nil { release(); return nil }
+        sinceCheck += 1
+        if n != nil, sinceCheck >= 10 {
+            sinceCheck = 0
+            let half = image.half, now = tracker.likeness(half, tracker.motion, covers: covers)
+            let slid = bestSlide(half, tracker.motion, covers).score
+            doubts = now < 0.4 || slid > now + 0.03 ? doubts + 1 : 0
+            if doubts >= 2 { release(); return nil }
+        }
+        return n
+    }
+
+    private func bestSlide(_ half: GrayImage, _ h: Homography, _ covers: [NeckTracker.Cover]) -> (move: Homography, score: Double) {
+        slides.map { h * $0 }.map { ($0, tracker.likeness(half, $0, covers: covers, every: 2)) }.max { $0.1 < $1.1 }!
+    }
+
+    private func search(_ image: GrayImage, _ covers: [NeckTracker.Cover]) -> NeckGeometry? {
+        let half = image.half
+        let turn = Self.turns[attempt % Self.turns.count]
+        attempt += 1
+        let c = marked.image(along: 0.25, across: 0.5)
+        func move(_ dx: Double, _ dy: Double) -> Homography {
+            let a = turn.scale * cos(turn.angle), b = turn.scale * sin(turn.angle)
+            return Homography(m: [a, -b, c.x + dx - a * c.x + b * c.y, b, a, c.y + dy - b * c.x - a * c.y, 0, 0, 1])
+        }
+        // a quick look everywhere nearby, then closely around the best place
+        var best = (score: 0.0, dx: 0.0, dy: 0.0)
+        for dy in stride(from: -48.0, through: 48, by: 4) { for dx in stride(from: -60.0, through: 60, by: 4) {
+            let s = tracker.likeness(half, move(dx, dy), covers: covers, every: 7)
+            if s > best.score { best = (s, dx, dy) }
+        } }
+        guard best.score > 0.35 else { return nil }
+        let rough = best
+        best.score = 0
+        for dy in -3...3 { for dx in -3...3 {
+            let x = rough.dx + Double(dx), y = rough.dy + Double(dy)
+            let s = tracker.likeness(half, move(x, y), covers: covers, every: 2)
+            if s > best.score { best = (s, x, y) }
+        } }
+
+        var guess = move(best.dx, best.dy)
+        for _ in 0..<3 {
+            tracker.restart()
+            guard let n = tracker.update(image, covers: covers, guess: guess),
+                  tracker.agreeing >= 15, tracker.agreeingShare >= 0.4 else { return nil }
+            let here = tracker.likeness(half, tracker.motion, covers: covers), other = bestSlide(half, tracker.motion, covers)
+            if other.score > here { guess = other.move; continue }
+            guard here > 0.6, here > other.score + 0.03 else { return nil }
+            isLocked = true; attempt = 0; sinceCheck = 0; doubts = 0
+            return n
+        }
+        return nil
     }
 }

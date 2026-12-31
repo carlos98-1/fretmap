@@ -7,6 +7,9 @@ import Foundation
 public enum Strictness: String, CaseIterable, Sendable {
     case strict, normal, easy
 
+    /// Readings in a row a chord must last, at about 30 a second.
+    public var hold: Int { limits.hold }
+
     struct Limits { let score, margin, miss, missPenalty, minLevel: Float; let hold: Int; let mono: Float }
     var limits: Limits {
         switch self {

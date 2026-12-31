@@ -48,6 +48,8 @@ final class VisionTests: XCTestCase {
 
     func testBadClicksAreRefused() {
         XCTAssertNil(NeckGeometry(nutLow: Point(5, 5), nutHigh: Point(5, 5), fretLow: Point(5, 5), fretHigh: Point(5, 5)))
+        XCTAssertNil(NeckGeometry(nutLow: Point(110, 120), nutHigh: Point(116, 170), fretLow: Point(398, 236), fretHigh: Point(400, 172)), "strings crossed over")
+        XCTAssertNotNil(NeckGeometry(nutLow: Point(530, 120), nutHigh: Point(524, 170), fretLow: Point(240, 172), fretHigh: Point(242, 236)), "mirrored is fine")
     }
 
     /// The true position of the neck in each picture: drifting, turning and getting closer.
