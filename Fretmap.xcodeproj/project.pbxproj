@@ -1,0 +1,195 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		F2E700000000000000000001 /* FretmapCore in Frameworks */ = {isa = PBXBuildFile; productRef = F2E700000000000000000002; };
+		F2E700000000000000000003 /* Fretmap.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Fretmap.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F2E700000000000000000004 /* Fretmap */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Fretmap;
+			sourceTree = "<group>";
+		};
+		F2E700000000000000000005 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F2E700000000000000000003,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F2E700000000000000000006 = {
+			isa = PBXGroup;
+			children = (
+				F2E700000000000000000004,
+				F2E700000000000000000005,
+			);
+			sourceTree = "<group>";
+		};
+		F2E700000000000000000007 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F2E700000000000000000008 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F2E700000000000000000001,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F2E700000000000000000009 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F2E70000000000000000000A /* Fretmap */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F2E70000000000000000000B;
+			buildPhases = (
+				F2E700000000000000000007,
+				F2E700000000000000000008,
+				F2E700000000000000000009,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F2E700000000000000000004,
+			);
+			name = Fretmap;
+			packageProductDependencies = (
+				F2E700000000000000000002,
+			);
+			productName = Fretmap;
+			productReference = F2E700000000000000000003;
+			productType = "com.apple.product-type.application";
+		};
+		F2E70000000000000000000C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1640;
+			};
+			buildConfigurationList = F2E70000000000000000000D;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = F2E700000000000000000006;
+			packageReferences = (
+				F2E70000000000000000000E,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F2E700000000000000000005;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F2E70000000000000000000A,
+			);
+		};
+		F2E70000000000000000000E = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = FretmapCore;
+		};
+		F2E700000000000000000002 = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FretmapCore;
+		};
+		F2E70000000000000000000F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+			};
+			name = Debug;
+		};
+		F2E700000000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		F2E700000000000000000011 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Fretmap;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Fretmap listens to your guitar to name the chords. The sound stays on this Mac.";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.carlos98-1.fretmap";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		F2E700000000000000000012 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Fretmap;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Fretmap listens to your guitar to name the chords. The sound stays on this Mac.";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.carlos98-1.fretmap";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		F2E70000000000000000000D = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F2E70000000000000000000F,
+				F2E700000000000000000010,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F2E70000000000000000000B = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F2E700000000000000000011,
+				F2E700000000000000000012,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = F2E70000000000000000000C;
+}
