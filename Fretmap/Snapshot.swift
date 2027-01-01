@@ -48,6 +48,7 @@ enum Snapshot {
             v.add(at(Point(170, 285), size)); v.add(at(Point(174, 330), size)); v.hover(at(Point(420, 262), size))
             save(v, "marking")
         } else { ok = false }
+        if !icons(to: folder + "/icons.png") { ok = false }
         return ok
     }
 
@@ -71,6 +72,35 @@ enum Snapshot {
     }
     private static func line(_ a: Point, _ b: Point, _ s: NSSize, _ w: CGFloat) {
         let l = NSBezierPath(); l.lineWidth = w; l.move(to: at(a, s)); l.line(to: at(b, s)); l.stroke()
+    }
+
+    /// The icon macOS finds in the built app, and the menu bar one on light and dark, real size and enlarged.
+    private static func icons(to path: String) -> Bool {
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 760, pixelsHigh: 280, bitsPerSample: 8, samplesPerPixel: 4,
+                                         hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return false }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        NSColor(white: 0.85, alpha: 1).setFill(); NSRect(x: 0, y: 0, width: 760, height: 280).fill()
+        let app = NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)
+        app.draw(in: NSRect(x: 12, y: 12, width: 256, height: 256))
+        app.draw(in: NSRect(x: 290, y: 200, width: 64, height: 64))
+        app.draw(in: NSRect(x: 290, y: 140, width: 32, height: 32))
+        app.draw(in: NSRect(x: 290, y: 100, width: 16, height: 16))
+        for (n, dark) in [false, true].enumerated() {
+            let x = CGFloat(380 + n * 190)
+            NSColor(white: dark ? 0.15 : 0.97, alpha: 1).setFill(); NSRect(x: x, y: 0, width: 190, height: 280).fill()
+            let tinted = NSImage(size: Look.menuIcon.size, flipped: false) { r in
+                Look.menuIcon.draw(in: r)
+                (dark ? NSColor.white : .black).setFill(); r.fill(using: .sourceAtop)
+                return true
+            }
+            tinted.draw(in: NSRect(x: x + 23, y: 110, width: 144, height: 144))
+            tinted.draw(in: NSRect(x: x + 60, y: 50, width: 36, height: 36))
+            tinted.draw(in: NSRect(x: x + 23, y: 59, width: 18, height: 18))
+        }
+        NSGraphicsContext.restoreGraphicsState()
+        guard let png = rep.representation(using: .png, properties: [:]) else { return false }
+        return (try? png.write(to: URL(fileURLWithPath: path))) != nil
     }
 
     private static func render(_ v: NSView, to path: String) -> Bool {

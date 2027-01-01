@@ -26,6 +26,9 @@ jobs:
         run: |
           set -e
           app=build/Build/Products/Release/Fretmap.app
+          test "$(plutil -extract CFBundleIconName raw $app/Contents/Info.plist)" = AppIcon
+          test -s $app/Contents/Resources/AppIcon.icns
+          test -s $app/Contents/Resources/Assets.car
           lipo -archs $app/Contents/MacOS/Fretmap
           lipo $app/Contents/MacOS/Fretmap -verify_arch arm64 x86_64
           codesign --verify --deep --strict --verbose=2 $app

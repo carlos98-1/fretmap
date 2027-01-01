@@ -179,8 +179,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         showIcon()
     }
     private func showIcon() {
-        statusItem?.button?.image = NSImage(systemSymbolName: recorder.isRecording ? "record.circle" : "guitars",
-                                            accessibilityDescription: recorder.isRecording ? "Fretmap, recording" : "Fretmap")
+        statusItem?.button?.image = recorder.isRecording
+            ? NSImage(systemSymbolName: "record.circle", accessibilityDescription: "Fretmap, recording") : Look.menuIcon
     }
 
     /// Built fresh each time it opens, so ticks are always right.

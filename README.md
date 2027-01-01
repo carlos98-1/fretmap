@@ -1,3 +1,5 @@
+<img src="design/icon.svg" width="128" alt="">
+
 # Fretmap
 
 A Mac app that sits on top of Photo Booth and labels your guitar playing live.
@@ -18,10 +20,10 @@ downloaded with a browser will be blocked when you open it.
 
 ## Use it
 
-1. Photo Booth opens and a guitar icon appears in the menu bar.
-2. Allow **Microphone** and **Screen Recording** when asked. Then quit Fretmap from the guitar icon
+1. Photo Booth opens and a small chord diagram icon appears in the menu bar.
+2. Allow **Microphone** and **Screen Recording** when asked. Then quit Fretmap from its icon
    and open it again from `Applications` in your home folder.
-3. Choose **Mark Neck…** from the guitar icon. Show the whole neck up to the 12th fret. After 3
+3. Choose **Mark Neck…** from its icon. Show the whole neck up to the 12th fret. After 3
    seconds the picture freezes: click the four points it asks for.
 4. Hold the neck inside the outline until the fret labels lock on. If they get lost later, hold it
    there again.
